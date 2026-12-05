@@ -4,7 +4,7 @@ import { serverurl } from "../config/api"
 import axios from 'axios'
 import { setotherUsers } from "../../redux/userSlice"
 
-const getOtherUsers = (skip = false) => {
+const useOtherUsers = (skip = false) => {
     let dispatch = useDispatch()
     const { userData } = useSelector((state) => state.user)
 
@@ -45,4 +45,4 @@ const getOtherUsers = (skip = false) => {
     },[dispatch, skip, userData])
 }
 
-export default getOtherUsers;
+export default useOtherUsers;

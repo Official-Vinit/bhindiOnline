@@ -4,7 +4,7 @@ import { serverurl } from "../config/api"
 import axios from 'axios'
 import { setUserData } from "../../redux/userSlice"
 
-const getCurrentUser = (skip = false) => {
+const useCurrentUser = (skip = false) => {
     let dispatch = useDispatch()
     useEffect(()=>{
         if (skip) return
@@ -13,7 +13,7 @@ const getCurrentUser = (skip = false) => {
             try{
                 let result = await axios.get(`${serverurl}/api/user/current`,{withCredentials:true})
                 dispatch(setUserData(result.data))
-            }catch(error){
+            }catch{
                 dispatch(setUserData(null))
             }
         }
@@ -21,4 +21,4 @@ const getCurrentUser = (skip = false) => {
     },[dispatch, skip])
 }
 
-export default getCurrentUser;
+export default useCurrentUser;

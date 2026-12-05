@@ -2,11 +2,11 @@ import React from 'react'
 import { Routes, Route, Navigate, useLocation } from 'react-router-dom'
 import Login from './pages/login'
 import Signup from './pages/signup'
-import getCurrentUser from './customHooks/getCurrentUser'
+import useCurrentUser from './customHooks/getCurrentUser'
 import Home from './pages/Home'
 import Profile from './pages/Profile'
 import { useDispatch, useSelector } from 'react-redux'
-import getOtherUsers from './customHooks/getOtherUsers'
+import useOtherUsers from './customHooks/getOtherUsers'
 import { useEffect } from 'react'
 import { setOnlineUsers } from '../redux/userSlice'
 import { connectSocket, disconnectSocket } from './config/socket'
@@ -15,8 +15,8 @@ function App() {
   const location = useLocation()
   const isAuthPage = location.pathname === '/login' || location.pathname === '/signup'
 
-  getCurrentUser(isAuthPage)
-  getOtherUsers(isAuthPage)
+  useCurrentUser(isAuthPage)
+  useOtherUsers(isAuthPage)
   const { userData } = useSelector((state) => state.user)
   const dispatch = useDispatch()
 

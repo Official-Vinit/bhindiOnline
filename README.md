@@ -1,113 +1,62 @@
 # Bhindi Online
 
-Bhindi Online is a full-stack real-time chat application built with the MERN ecosystem. It provides secure user authentication, one-to-one messaging and profile management with image uploads.
+Bhindi Online is a real-time chat app with account signup, private messaging, profile images, and Socket.IO presence.
 
+## Run with Docker Compose
 
-## Key Features
+Requirements: Docker Engine/Desktop with the Compose plugin, plus a MongoDB database (MongoDB Atlas works).
 
-- Secure authentication with JWT and HTTP-only cookies
-- Real-time private messaging with Socket.IO
-- Profile management with optional image upload (Cloudinary)
-- Responsive React + Tailwind UI
+1. Configure `backend/.env` with `MONGODB_URI`, `JWT_SECRET`, and your Cloudinary credentials. The existing local env file is ignored by Git and excluded from the Docker build context.
+2. Start the app from the project root:
 
-## Tech Stack
+   ```sh
+   docker compose up --build -d
+   ```
 
-- Frontend: React, Vite, Redux Toolkit, Tailwind CSS, Axios, Socket.IO Client
-- Backend: Node.js, Express, MongoDB (Mongoose), Socket.IO, JWT, Multer, Cloudinary
+3. Open <http://localhost:3000>. The frontend proxies API and Socket.IO traffic to the backend container. The backend health check gates frontend startup.
 
-## Project Structure
+To use a different browser origin, set `FRONTEND_URL` in the shell before starting Compose. For PowerShell:
 
-```
-bhindiOnline/
-  backend/   # Express + MongoDB + Socket.IO API
-  frontend/  # React + Vite client app
-```
-
-## Prerequisites
-
-- Node.js 18+
-- npm 9+
-- MongoDB connection string (Atlas or local)
-- Cloudinary account (required if you use profile/image uploads)
-
-## 1) Clone the Repository
-
-```bash
-git https://github.com/Official-Vinit/bhindiOnline.git
-cd bhindiOnline
+```powershell
+$env:FRONTEND_URL = 'https://chat.example.com'
+docker compose up --build -d
 ```
 
-## 2) Backend Setup
+To stop the app, run `docker compose down`. The database remains external; the app does not store MongoDB data in a local container volume.
 
-```bash
+## Run locally without Docker
+
+Requirements: Node.js 22+ and npm. Configure `backend/.env` as above, and optionally set `FRONTEND_URL=http://localhost:5173` there.
+
+```sh
 cd backend
-npm install
-```
-
-Create a file named `.env` inside `backend/` with the following keys:
-
-```env
-PORT=8000
-MONGODB_URI=your_mongodb_connection_string
-JWT_SECRET=your_jwt_secret
-CLOUDINARY_CLOUD_NAME=your_cloudinary_cloud_name
-CLOUDINARY_API_KEY=your_cloudinary_api_key
-CLOUDINARY_API_SECRET=your_cloudinary_api_secret
-```
-
-Why `PORT=8000`?
-- The frontend currently calls `http://localhost:8000` as its API base URL.
-
-Start backend server:
-
-```bash
+npm ci
 npm run dev
 ```
 
-## 3) Frontend Setup
+In another terminal:
 
-Open a new terminal:
-
-```bash
+```sh
 cd frontend
-npm install
+npm ci
 npm run dev
 ```
 
-The app will run at:
-- Frontend: `http://localhost:5173`
-- Backend: `http://localhost:8000`
+Open <http://localhost:5173>. Vite proxies API and Socket.IO calls to `http://localhost:8000` by default. Set `VITE_BACKEND_URL` in `frontend/.env` only when your API is hosted separately; its origin must also be allowed by the backend's `FRONTEND_URL` setting.
 
-## 4) Verify the App
+## Production deployment
 
-- Open `http://localhost:5173`
-- Create an account
-- Log in and start chatting
+The Compose setup builds both images from the checked-in Dockerfiles. The frontend uses Nginx to serve the Vite build and proxy `/api/` and `/socket.io/` to the backend service. For a separately hosted frontend, configure `VITE_BACKEND_URL` at build time and set the backend `FRONTEND_URL` to the exact frontend origin. Use HTTPS in production so the HTTP-only auth cookie can be sent securely.
 
-Optional backend health check:
-- Open `http://localhost:8000/` and confirm you see `{"message":"Backend is running"}`
+The backend health endpoint is `GET /` and returns `{"message":"Backend is running"}`. To inspect service status and logs:
 
-## Useful Scripts
+```sh
+docker compose ps
+docker compose logs -f backend frontend
+```
 
-Backend (`backend/package.json`):
-- `npm run dev` - Start backend with nodemon
+## Project layout
 
-Frontend (`frontend/package.json`):
-- `npm run dev` - Start Vite development server
-- `npm run build` - Production build
-- `npm run preview` - Preview production build
-- `npm run lint` - Run ESLint
-
-## Troubleshooting
-
-- PowerShell blocks npm scripts on Windows:
-  - Use `cmd /c npm install` or `cmd /c npm run dev`
-- CORS/auth cookie issues:
-  - Ensure frontend runs on `http://localhost:5173`
-  - Ensure backend runs on `PORT=8000`
-- Image upload fails:
-  - Recheck Cloudinary environment variables in `backend/.env`
-
-## Author
-
-Vinit Kumar Gupta
+- `backend/`: Express, MongoDB, authentication, uploads, and Socket.IO.
+- `frontend/`: React, Vite, Redux, and the Nginx production image.
+- `docker-compose.yml`: local deployment orchestration.

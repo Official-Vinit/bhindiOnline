@@ -284,7 +284,8 @@ export default function MessageArea({
 	}
 
 	const displayName = selectedUser?.name || selectedUser?.userName || 'User'
-	const displayStatus = selectedUser?.userName ? `@${selectedUser.userName}` : 'BhindiOnline User'
+	const isSelectedUserOnline = onlineUsers?.includes(String(selectedUserId))
+	const displayStatus = `${selectedUser?.userName ? `@${selectedUser.userName}` : 'BhindiOnline User'}${isSelectedUserOnline ? ' · Online' : ''}`
 	const displayAvatarText = getInitials(displayName)
 
 	return (
@@ -318,7 +319,7 @@ export default function MessageArea({
 					)}
 					<div className="min-w-0">
 						<h3 className="text-base sm:text-lg font-semibold truncate">{displayName}</h3>
-						<p className="text-xs sm:text-sm text-slate-400 truncate">{displayStatus}</p>
+						<p className={`text-xs sm:text-sm truncate ${isSelectedUserOnline ? 'text-emerald-300' : 'text-slate-400'}`}>{displayStatus}</p>
 					</div>
 				</div>
 			</header>

@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react'
+import React, { useMemo, useState } from 'react'
 import { useSelector } from 'react-redux'
 import MessageArea from '../components/MessageArea'
 import SideBar from '../components/SideBar'
@@ -27,11 +27,7 @@ export default function Home() {
     })
   }, [otherUsers, userData])
 
-  useEffect(() => {
-    if (!selectedUser && isMobileChatOpen) {
-      setIsMobileChatOpen(false)
-    }
-  }, [isMobileChatOpen, selectedUser])
+  const showMobileChat = isMobileChatOpen && Boolean(selectedUser)
 
   function handleSelectChat() {
     setIsMobileChatOpen(true)
@@ -44,14 +40,14 @@ export default function Home() {
   return (
     <div className="fixed inset-0 overflow-hidden bg-slate-950">
       <div className="h-full w-full min-h-0 lg:grid lg:grid-cols-[360px_minmax(0,1fr)]">
-        <div className={`${isMobileChatOpen ? 'hidden' : 'block'} h-full min-h-0 lg:block`}>
+        <div className={`${showMobileChat ? 'hidden' : 'block'} h-full min-h-0 lg:block`}>
           <SideBar
             conversations={chatUsers}
             onSelectChat={handleSelectChat}
           />
         </div>
 
-        <div className={`${isMobileChatOpen ? 'block' : 'hidden'} h-full min-h-0 min-w-0 lg:block`}>
+        <div className={`${showMobileChat ? 'block' : 'hidden'} h-full min-h-0 min-w-0 lg:block`}>
           <MessageArea
             showBackButton={isMobileChatOpen}
             onBack={handleBackToList}

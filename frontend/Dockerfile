@@ -6,12 +6,14 @@ WORKDIR /app
 COPY package*.json ./
 
 # Install dependencies
-RUN npm install
+RUN npm ci
 
 # Copy all other frontend files
 COPY . .
 
-# Build the vite react app
+# Build the vite react app. Leave the URL empty to use the same-origin Nginx proxy.
+ARG VITE_BACKEND_URL=
+ENV VITE_BACKEND_URL=$VITE_BACKEND_URL
 RUN npm run build
 
 # Use Nginx to serve the built static files

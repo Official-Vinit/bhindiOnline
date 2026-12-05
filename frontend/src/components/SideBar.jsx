@@ -2,7 +2,6 @@ import React, { useState } from 'react'
 import axios from 'axios'
 import {
 	HiOutlineArrowRightOnRectangle,
-	HiOutlineSpeakerXMark,
 } from 'react-icons/hi2'
 import { useDispatch, useSelector } from 'react-redux'
 import { setotherUsers, setselectedUser, setUserData } from '../../redux/userSlice'
@@ -22,7 +21,7 @@ export default function SideBar({
 }) {
 	const dispatch = useDispatch()
 	const navigate = useNavigate()
-	const { userData, selectedUser } = useSelector((state) => state.user)
+	const { userData, selectedUser, onlineUsers } = useSelector((state) => state.user)
 	const [isLoggingOut, setIsLoggingOut] = useState(false)
 	const [logoutError, setLogoutError] = useState('')
 
@@ -84,6 +83,7 @@ export default function SideBar({
 					const chatId = chat?._id
 					const displayName = chat?.name || chat?.userName || 'Unknown user'
 					const active = chatId === selectedUser?._id
+					const isOnline = onlineUsers?.includes(String(chatId))
 
 					return (
 						<button
@@ -121,10 +121,12 @@ export default function SideBar({
 									<p className="text-sm text-slate-400 truncate mt-0.5">{chat?.email || 'No email'}</p>
 
 									<div className="mt-1.5 flex items-center justify-between gap-3">
-										<p className="text-sm text-slate-300 truncate">Tap to chat</p>
+										<p className={`text-sm truncate ${isOnline ? 'text-emerald-300' : 'text-slate-400'}`}>
+											{isOnline ? 'Online' : 'Tap to chat'}
+										</p>
 
 										<div className="flex items-center gap-1.5 shrink-0">
-											{active && <HiOutlineSpeakerXMark className="text-emerald-400" />}
+											{isOnline && <span className="h-2 w-2 rounded-full bg-emerald-400" aria-label="Online" />}
 										</div>
 									</div>
 								</div>
